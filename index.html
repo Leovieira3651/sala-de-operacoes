@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sala de Operações</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mute:#5c6783;--line:#d5dbe7;--up:#08775a;--down:#b8324f;--key:#2747d9;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1830;--card:#182444;--ink:#eef1fa;--mute:#9aa6c6;--line:#2c3a60;--up:#3ecf9f;--down:#ff7d95;--key:#8da2ff;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:16px;display:grid;gap:24px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+header,footer{max-width:1200px;margin:auto;padding:16px}
+h1{font-stretch:125%;font-weight:800;margin:0;font-size:clamp(1.6rem,4vw,2.6rem)}h2{font-size:1.1rem}
+p{color:var(--mute);margin:4px 0}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:var(--bg)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#grafico{height:520px}
+article{background:var(--card);border-left:6px solid var(--up);border-radius:8px;padding:14px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+article.venda{border-color:var(--down)}
+.topo{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 0}dt{color:var(--mute);font-size:.8rem}dd{margin:0;font-weight:700}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}#grafico{height:400px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Sala de Operações</h1>
+<p>Cripto, ações, índices e commodities com as operações publicadas pela sala.</p>
+</header>
+<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+{"symbols":[{"proName":"BINANCE:BTCUSDT"},{"proName":"BINANCE:ETHUSDT"},{"proName":"NASDAQ:AAPL"},{"proName":"FOREXCOM:SPXUSD"},{"proName":"TVC:GOLD"},{"proName":"FX_IDC:USDBRL"}],"colorTheme":"dark","locale":"br"}
+</script></div>
+<main>
+<section>
+<nav id="ativos" aria-label="Ativo do gráfico"></nav>
+<div id="grafico"></div>
+</section>
+<section>
+<h2>Operações</h2>
+<p id="status" role="status">Carregando…</p>
+<div id="lista"></div>
+</section>
+</main>
+<footer><p>Conteúdo educativo, não é recomendação de investimento. Operar na bolsa envolve risco de perder dinheiro, inclusive mais que o investido em operações alavancadas.</p></footer>
+<script>
+const ativos={Bitcoin:"BINANCE:BTCUSDT",Ethereum:"BINANCE:ETHUSDT",Apple:"NASDAQ:AAPL","S&P 500":"FOREXCOM:SPXUSD",Ouro:"TVC:GOLD","Dólar":"FX_IDC:USDBRL"};
+const $=id=>document.getElementById(id);
+function grafico(simbolo){
+  const s=document.createElement("script");
+  s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+  s.textContent=JSON.stringify({symbol:simbolo,interval:"15",autosize:true,locale:"br",timezone:"America/Sao_Paulo",theme:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"});
+  const caixa=document.createElement("div");
+  caixa.className="tradingview-widget-container";caixa.style.height="100%";
+  caixa.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';
+  caixa.append(s);$("grafico").replaceChildren(caixa);
+}
+for(const [nome,simbolo] of Object.entries(ativos)){
+  const b=document.createElement("button");b.textContent=nome;
+  b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));grafico(simbolo)};
+  $("ativos").append(b);
+}
+$("ativos").firstChild.click();
+const el=(tag,texto,classe)=>{const e=document.createElement(tag);e.textContent=texto??"";if(classe)e.className=classe;return e};
+async function carregar(){
+  try{
+    const r=await fetch("operacoes.json?t="+Date.now());
+    if(!r.ok)throw 0;
+    const ops=await r.json();
+    $("lista").replaceChildren(...ops.map(o=>{
+      const a=el("article","",o.lado==="Venda"?"venda":"");
+      const t=el("div","","topo");t.append(el("span",o.lado+" "+o.ativo),el("span",o.status));
+      const d=el("dl");
+      for(const [k,v] of [["Entrada",o.entrada],["Stop",o.stop],["Alvo",o.alvo]]){const c=el("div");c.append(el("dt",k),el("dd",v));d.append(c)}
+      a.append(t,el("p",o.mercado+", "+o.hora),d);return a;
+    }));
+    $("status").textContent=ops.length?"Atualizado às "+new Date().toLocaleTimeString("pt-BR"):"Nenhuma operação publicada ainda.";
+  }catch{$("status").textContent="Não foi possível atualizar as operações. Nova tentativa em 30 segundos."}
+}
+carregar();setInterval(carregar,30000);
+</script>
+</body>
+</html>
