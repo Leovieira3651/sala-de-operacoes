@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "par": "ETHUSDT",
+    "vela": 1798308000000,
+    "ativo": "ETHUSDT",
+    "mercado": "Cripto (simulação)",
+    "lado": "Compra",
+    "entrada": "1583.11",
+    "stop": "1551.45",
+    "alvo": "1646.43",
+    "status": "Aberta",
+    "hora": "26/12 16:23"
+  },
+  {
+    "par": "BTCUSDT",
+    "vela": 1798308000000,
+    "ativo": "BTCUSDT",
+    "mercado": "Cripto (simulação)",
+    "lado": "Compra",
+    "entrada": "49633.21",
+    "stop": "48640.55",
+    "alvo": "51618.54",
+    "status": "Aberta",
+    "hora": "26/12 16:23"
+  }
+]
