@@ -20,7 +20,7 @@
     "entrada": "1583.11",
     "stop": "1551.45",
     "alvo": "1646.43",
-    "status": "Aberta",
+    "status": "Encerrada no stop",
     "hora": "26/12 16:23"
   },
   {
@@ -32,7 +32,7 @@
     "entrada": "49633.21",
     "stop": "48640.55",
     "alvo": "51618.54",
-    "status": "Aberta",
+    "status": "Encerrada no stop",
     "hora": "26/12 16:23"
   }
 ]
