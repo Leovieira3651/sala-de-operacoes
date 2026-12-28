@@ -1,5 +1,17 @@
 [
   {
+    "par": "ETHUSDT",
+    "vela": 1798491600000,
+    "ativo": "ETHUSDT",
+    "mercado": "Cripto (simulação)",
+    "lado": "Compra",
+    "entrada": "1555.20",
+    "stop": "1524.10",
+    "alvo": "1617.41",
+    "status": "Aberta",
+    "hora": "28/12 19:21"
+  },
+  {
     "par": "SOLUSDT",
     "vela": 1798419600000,
     "ativo": "SOLUSDT",
