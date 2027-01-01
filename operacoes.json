@@ -1,6 +1,18 @@
 [
   {
     "par": "BTCUSDT",
+    "vela": 1798801200000,
+    "ativo": "BTCUSDT",
+    "mercado": "Cripto (simulação)",
+    "lado": "Compra",
+    "entrada": "49468.14",
+    "stop": "48478.78",
+    "alvo": "51446.87",
+    "status": "Aberta",
+    "hora": "01/01 09:41"
+  },
+  {
+    "par": "BTCUSDT",
     "vela": 1798545600000,
     "ativo": "BTCUSDT",
     "mercado": "Cripto (simulação)",
